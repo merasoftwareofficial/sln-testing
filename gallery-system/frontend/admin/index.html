@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Event</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        select {
+            background-color: white;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .file-upload-label {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #4a90e2;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .file-upload-label:hover {
+            background: #357abd;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .preview-item {
+            position: relative;
+            padding-bottom: 100%;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 2px solid #ddd;
+        }
+
+        .preview-item img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .submit-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #218838;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #dc3545;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            color: #28a745;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .caption-input {
+            width: 100%;
+            margin-top: 5px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .custom-alert button {
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <h1>Upload New Event</h1>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label for="title">Event Title*</label>
+                    <select id="title" name="title" required>
+                        <option value="">Select Event Title</option>
+                        <option value="BODY PAINTING COMPETITION">BODY PAINTING COMPETITION</option>
+                        <option value="TEACHERS DAY">TEACHERS DAY</option>
+                        <option value="SWACHH BHARAT ABHIYAN">SWACHH BHARAT ABHIYAN</option>
+                        <option value="SPORTS DAY">SPORTS DAY</option>
+                        <option value="RETIREMENT PARTY OF GARDENER SHAMLAL">RETIREMENT PARTY OF GARDENER SHAMLAL</option>
+                        <option value="FIT INDIA PLEDGE CELEBRATION">FIT INDIA PLEDGE CELEBRATION</option>
+                        <option value="FREE MEDICAL CAMP">FREE MEDICAL CAMP</option>
+                        <option value="FLOOD RELIEF DONATION IN CHIEF MINISTER'S RANGLA PUNJAB">FLOOD RELIEF DONATION IN CHIEF MINISTER'S RANGLA PUNJAB</option>
+                        <option value="GUEST LECTURE ON WOMEN HYGIENE">GUEST LECTURE ON WOMEN HYGIENE</option>
+                        <option value="RUN FOR AYURVEDA">RUN FOR AYURVEDA</option>
+                        <option value="FREE CAMP FOR MADHUMEHA">FREE CAMP FOR MADHUMEHA</option>
+                        <option value="PRAKRUTI PARIKSHAN">PRAKRUTI PARIKSHAN</option>
+                        <option value="DHANWANTRY DAY">DHANWANTRY DAY</option>
+                        <option value="AYURVED PURV">AYURVED PURV</option>
+                        <option value="BOOK EXHIBITION">BOOK EXHIBITION</option>
+                        <option value="CAMP PHYSIOTHERAPY">CAMP PHYSIOTHERAPY</option>
+                        <option value="FAREWELL BATCH">FAREWELL BATCH</option>
+                        <option value="INTERNATIONAL YOGADAY">INTERNATIONAL YOGADAY</option>
+                        <option value="LOHRI">LOHRI</option>
+                        <option value="WORLD AYURVEDA CONGRESS">WORLD AYURVEDA CONGRESS</option>
+                        <option value="PULSE POLIO AWARENESS PROGRAM">PULSE POLIO AWARENESS PROGRAM</option>
+                        <option value="SEMINAR ON OBESITY">SEMINAR ON OBESITY</option>
+                        <option value="SEMINAR ON FIRST AID">SEMINAR ON FIRST AID</option>
+                        <option value="STATE LEVEL QUIZ">STATE LEVEL QUIZ</option>
+                        <option value="TRIP TO PATANJALI YOGPEETH">TRIP TO PATANJALI YOGPEETH</option>
+                        <option value="VISIT TO FOOD TESTING LABORATORY">VISIT TO FOOD TESTING LABORATORY</option>
+                        <option value="VISIT TO FORENSIC DEPARTMENT">VISIT TO FORENSIC DEPARTMENT</option>
+                        <option value="VISIT TO VERKA MILK PLANT">VISIT TO VERKA MILK PLANT</option>
+                        <option value="PARTICIPATION IN NASHA MUKTI ABHIYAN">PARTICIPATION IN NASHA MUKTI ABHIYAN</option>
+                        <option value="PARTICIPATION AT NATIONAL PGI CONFERENCE">PARTICIPATION AT NATIONAL PGI CONFERENCE</option>
+                        <option value="PARTICIPATION AT NATIONAL SEMINAR ON AAHAR DRAVYA">PARTICIPATION AT NATIONAL SEMINAR ON AAHAR DRAVYA</option>
+                        <option value="PARTICIPATION IN NAVAPRUVARTHAN IDEA HACKATHON 1">PARTICIPATION IN NAVAPRUVARTHAN IDEA HACKATHON 1</option>
+                        <option value="SANSKRIT SAMBHASHAN">SANSKRIT SAMBHASHAN</option>
+                        <option value="ENVIRONMENT DAY">ENVIRONMENT DAY</option>
+                        <option value="YOGA DAY">YOGA DAY</option>
+                        <option value="CHARAK JAYANTI">CHARAK JAYANTI</option>
+                        <option value="WORLD HEPATITIS">WORLD HEPATITIS</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Event Date*</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Images*</label>
+                    <div class="file-upload">
+                        <label class="file-upload-label">
+                            Choose Images
+                            <input type="file" id="images" multiple accept="image/*">
+                        </label>
+                    </div>
+                    <div class="preview-container" id="imagePreview"></div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">Upload Event</button>
+            </form>
+            <div class="loading" id="loading"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('eventForm');
+        const imageInput = document.getElementById('images');
+        const imagePreview = document.getElementById('imagePreview');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+
+        // Store selected files
+        let selectedFiles = [];
+
+        imageInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    selectedFiles.push({
+                        file: file,
+                        caption: ''
+                    });
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'preview-item';
+                        previewItem.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview">
+                            <button type="button" class="remove-btn">&times;</button>
+                            <input type="text" class="caption-input" placeholder="Add caption (optional)">
+                        `;
+
+                        const removeBtn = previewItem.querySelector('.remove-btn');
+                        const captionInput = previewItem.querySelector('.caption-input');
+                        
+                        removeBtn.addEventListener('click', () => {
+                            const index = Array.from(imagePreview.children).indexOf(previewItem);
+                            selectedFiles.splice(index, 1);
+                            previewItem.remove();
+                        });
+
+                        captionInput.addEventListener('input', (e) => {
+                            const index = Array.from(imagePreview.children).indexOf(previewItem);
+                            selectedFiles[index].caption = e.target.value;
+                        });
+
+                        imagePreview.appendChild(previewItem);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (selectedFiles.length === 0) {
+                alert('Please select at least one image');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('date', document.getElementById('date').value);
+
+            selectedFiles.forEach((fileObj, index) => {
+                formData.append('images', fileObj.file);
+                formData.append(`captions[${index}]`, fileObj.caption);
+            });
+
+            try {
+                const response = await fetch('https://dynamic-gallery-orcin.vercel.app/api/events', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                console.log('Response:', response);
+                console.log('Result:', result);
+                
+                if (response.ok) {
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'custom-alert';
+                    alertDiv.innerHTML = `
+                        <p>Event uploaded successfully!</p>
+                        <button onclick="window.location.reload()">OK</button>
+                    `;
+                    document.body.appendChild(alertDiv);
+                } else {
+                    throw new Error(result.error || 'Upload failed');
+                }
+            } catch (error) {
+                console.error('Full error:', error);
+                alert('Error: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
